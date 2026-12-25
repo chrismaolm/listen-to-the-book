@@ -1,0 +1,224 @@
+{
+  "entities": {
+    "BookSync": {
+      "title": "BookSync",
+      "description": "Synchronized ebook metadata and reading progress for a user's bookshelf.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the book owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the book."
+        },
+        "author": {
+          "type": "string",
+          "description": "Author name extracted from metadata or filename."
+        },
+        "format": {
+          "type": "string",
+          "enum": ["EPUB", "TXT", "MD", "PDF", "WORD"],
+          "description": "Source ebook format."
+        },
+        "totalChapters": {
+          "type": "integer",
+          "description": "Total number of chapters parsed from the book."
+        },
+        "currentChapterIndex": {
+          "type": "integer",
+          "description": "Zero-based index of the current chapter."
+        },
+        "currentParagraphIndex": {
+          "type": "integer",
+          "description": "Zero-based index of the current paragraph within the chapter."
+        },
+        "progressPercent": {
+          "type": "number",
+          "description": "Normalized reading progress between 0.0 and 1.0."
+        },
+        "currentChapterTitle": {
+          "type": "string",
+          "description": "Title of the current chapter being read."
+        },
+        "hasCover": {
+          "type": "boolean",
+          "description": "Whether an embedded cover image was extracted locally."
+        },
+        "fileHash": {
+          "type": "string",
+          "description": "Deterministic identifier hash for matching imported local files."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the book was added (client submits FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last progress update (client submits FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "author",
+        "format",
+        "totalChapters",
+        "currentChapterIndex",
+        "currentParagraphIndex",
+        "progressPercent",
+        "currentChapterTitle",
+        "hasCover",
+        "fileHash",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "Saved reading position bookmark for quick jump in a book.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the bookmark owner."
+        },
+        "bookId": {
+          "type": "string",
+          "description": "Document ID of the associated book."
+        },
+        "bookTitle": {
+          "type": "string",
+          "description": "Title of the associated book."
+        },
+        "chapterIndex": {
+          "type": "integer",
+          "description": "Zero-based chapter index."
+        },
+        "chapterTitle": {
+          "type": "string",
+          "description": "Chapter title at bookmark location."
+        },
+        "paragraphIndex": {
+          "type": "integer",
+          "description": "Zero-based paragraph index."
+        },
+        "excerpt": {
+          "type": "string",
+          "description": "Short text excerpt from the bookmarked paragraph."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (client submits FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (client submits FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "bookId",
+        "bookTitle",
+        "chapterIndex",
+        "chapterTitle",
+        "paragraphIndex",
+        "excerpt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HighlightNote": {
+      "title": "HighlightNote",
+      "description": "Text highlight and optional notebook annotation linked to a book passage.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the note owner."
+        },
+        "bookId": {
+          "type": "string",
+          "description": "Document ID of the associated book."
+        },
+        "bookTitle": {
+          "type": "string",
+          "description": "Title of the associated book."
+        },
+        "chapterIndex": {
+          "type": "integer",
+          "description": "Zero-based chapter index."
+        },
+        "chapterTitle": {
+          "type": "string",
+          "description": "Title of the chapter containing the highlight."
+        },
+        "paragraphIndex": {
+          "type": "integer",
+          "description": "Zero-based paragraph index."
+        },
+        "highlightedText": {
+          "type": "string",
+          "description": "Highlighted passage text."
+        },
+        "noteContent": {
+          "type": "string",
+          "description": "User-authored annotation or note."
+        },
+        "highlightColor": {
+          "type": "string",
+          "enum": ["AMBER", "SAGE", "SKY", "ROSE"],
+          "description": "Highlight marker palette key."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (client submits FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last edited (client submits FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "bookId",
+        "bookTitle",
+        "chapterIndex",
+        "chapterTitle",
+        "paragraphIndex",
+        "highlightedText",
+        "noteContent",
+        "highlightColor",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/books/{bookId}": {
+      "schema": {
+        "$ref": "#/entities/BookSync"
+      },
+      "description": "User-owned synchronized ebook metadata and reading progress."
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": {
+        "$ref": "#/entities/Bookmark"
+      },
+      "description": "User-owned bookmarks across imported ebooks."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": {
+        "$ref": "#/entities/HighlightNote"
+      },
+      "description": "User-owned highlights and notebook annotations."
+    }
+  }
+}

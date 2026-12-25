@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Artwork scaled by 0.46 centered within the 66dp safe zone of the 108dp adaptive canvas -->
+    <group
+        android:scaleX="0.46"
+        android:scaleY="0.46"
+        android:translateX="8"
+        android:translateY="4.32">
+        <!-- Headphone headband arch -->
+        <path
+            android:pathData="M52,102 C52,54 148,54 148,102"
+            android:strokeColor="#1E293B"
+            android:strokeLineCap="round"
+            android:strokeWidth="11" />
+        <!-- Left earcup -->
+        <path
+            android:fillColor="#B85D3B"
+            android:pathData="M51,96 L51,96 A9,9 0 0,1 60,105 L60,123 A9,9 0 0,1 51,132 L51,132 A9,9 0 0,1 42,123 L42,105 A9,9 0 0,1 51,96 Z" />
+        <!-- Right earcup -->
+        <path
+            android:fillColor="#B85D3B"
+            android:pathData="M149,96 L149,96 A9,9 0 0,1 158,105 L158,123 A9,9 0 0,1 149,132 L149,132 A9,9 0 0,1 140,123 L140,105 A9,9 0 0,1 149,96 Z" />
+        <!-- Soft book drop shadow -->
+        <path
+            android:fillColor="#29574B3A"
+            android:pathData="M100,107 C82,95 62,97 56,103 L56,151 C64,145 82,143 100,155 C118,143 136,145 144,151 L144,103 C138,97 118,95 100,107 Z" />
+        <!-- Open book body -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M100,100 C82,88 62,90 56,96 L56,144 C64,138 82,136 100,148 C118,136 136,138 144,144 L144,96 C138,90 118,88 100,100 Z"
+            android:strokeColor="#1E293B"
+            android:strokeLineJoin="round"
+            android:strokeWidth="5.5" />
+        <!-- Spine center line -->
+        <path
+            android:pathData="M100,100 L100,148"
+            android:strokeColor="#1E293B"
+            android:strokeLineCap="round"
+            android:strokeWidth="4.5" />
+        <!-- Left page minimalist wave lines -->
+        <path
+            android:pathData="M72,114 H86 M72,125 H88"
+            android:strokeColor="#94A3B8"
+            android:strokeLineCap="round"
+            android:strokeWidth="4" />
+        <!-- Right page accent wave lines -->
+        <path
+            android:pathData="M114,114 H128 M112,125 H128"
+            android:strokeColor="#B85D3B"
+            android:strokeLineCap="round"
+            android:strokeWidth="4" />
+    </group>
+</vector>

@@ -1,0 +1,6 @@
+{
+  "name": "声阅听书",
+  "description": "本地电子书导入、语音朗读听书、书签标注与云端同步阅读进度的Material 3听书应用",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

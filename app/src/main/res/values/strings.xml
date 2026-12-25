@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">声阅听书</string>
+    <string name="nav_bookshelf">我的书架</string>
+    <string name="nav_notebook">笔记本</string>
+    <string name="nav_settings">偏好设置</string>
+    <string name="action_import_book">导入电子书</string>
+    <string name="action_import_classics">体验内置典籍</string>
+    <string name="action_sign_in_google">使用 Google 账号登录</string>
+    <string name="action_sign_out">退出登录</string>
+    <string name="cd_app_hero">声阅听书主题插画</string>
+    <string name="cd_empty_bookshelf">空书架插画</string>
+    <string name="cd_book_cover">电子书封面</string>
+    <string name="cd_play_pause">播放或暂停朗读</string>
+    <string name="cd_previous_chapter">上一章</string>
+    <string name="cd_next_chapter">下一章</string>
+    <string name="cd_bookmark">添加或移除书签</string>
+    <string name="cd_chapters">章节目录</string>
+    <string name="cd_reader_settings">阅读与语音设置</string>
+    <string name="cd_back">返回</string>
+    <string name="cd_delete">删除</string>
+    <string name="cd_vinyl_orb_playing">悬浮唱盘，正在朗读，单击暂停，双击贴边收纳</string>
+    <string name="cd_vinyl_orb_paused">悬浮唱盘，已暂停，单击继续朗读，双击贴边收纳</string>
+</resources>

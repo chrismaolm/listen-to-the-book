@@ -1,0 +1,179 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Validation Helpers
+    function isValidBookSync(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.author is string && data.author.size() <= 120 &&
+             data.format in ['EPUB', 'TXT', 'MD', 'PDF', 'WORD'] &&
+             data.totalChapters is int && data.totalChapters >= 1 && data.totalChapters <= 10000 &&
+             data.currentChapterIndex is int && data.currentChapterIndex >= 0 && data.currentChapterIndex < data.totalChapters &&
+             data.currentParagraphIndex is int && data.currentParagraphIndex >= 0 && data.currentParagraphIndex <= 100000 &&
+             data.progressPercent is number && data.progressPercent >= 0.0 && data.progressPercent <= 1.0 &&
+             data.currentChapterTitle is string && data.currentChapterTitle.size() <= 200 &&
+             data.hasCover is bool &&
+             data.fileHash is string && data.fileHash.size() >= 1 && data.fileHash.size() <= 128 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBookmark(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidId(data.bookId) &&
+             data.bookTitle is string && data.bookTitle.size() >= 1 && data.bookTitle.size() <= 200 &&
+             data.chapterIndex is int && data.chapterIndex >= 0 && data.chapterIndex <= 10000 &&
+             data.chapterTitle is string && data.chapterTitle.size() <= 200 &&
+             data.paragraphIndex is int && data.paragraphIndex >= 0 && data.paragraphIndex <= 100000 &&
+             data.excerpt is string && data.excerpt.size() <= 300 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidHighlightNote(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             isValidId(data.bookId) &&
+             data.bookTitle is string && data.bookTitle.size() >= 1 && data.bookTitle.size() <= 200 &&
+             data.chapterIndex is int && data.chapterIndex >= 0 && data.chapterIndex <= 10000 &&
+             data.chapterTitle is string && data.chapterTitle.size() <= 200 &&
+             data.paragraphIndex is int && data.paragraphIndex >= 0 && data.paragraphIndex <= 100000 &&
+             data.highlightedText is string && data.highlightedText.size() >= 1 && data.highlightedText.size() <= 2000 &&
+             data.noteContent is string && data.noteContent.size() <= 2000 &&
+             data.highlightColor in ['AMBER', 'SAGE', 'SKY', 'ROSE'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Bookshelf Sync Collection: /users/{userId}/books/{bookId}
+    match /users/{userId}/books/{bookId} {
+      allow get: if isOwner(userId) && isValidId(bookId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(bookId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'author', 'format', 'totalChapters',
+                         'currentChapterIndex', 'currentParagraphIndex', 'progressPercent',
+                         'currentChapterTitle', 'hasCover', 'fileHash', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'author', 'format', 'totalChapters',
+                         'currentChapterIndex', 'currentParagraphIndex', 'progressPercent',
+                         'currentChapterTitle', 'hasCover', 'fileHash', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidBookSync(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(bookId) &&
+                       isValidBookSync(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().fileHash == existing().fileHash &&
+                       incoming().format == existing().format &&
+                       (
+                         // Action: Sync reading progress
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'currentChapterIndex', 'currentParagraphIndex',
+                           'progressPercent', 'currentChapterTitle', 'updatedAt'
+                         ]) ||
+                         // Action: Re-import / refresh book metadata
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'author', 'totalChapters', 'hasCover',
+                           'currentChapterIndex', 'currentParagraphIndex',
+                           'progressPercent', 'currentChapterTitle', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(bookId);
+    }
+
+    // Bookmarks Collection: /users/{userId}/bookmarks/{bookmarkId}
+    match /users/{userId}/bookmarks/{bookmarkId} {
+      allow get: if isOwner(userId) && isValidId(bookmarkId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(bookmarkId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'bookId', 'bookTitle', 'chapterIndex',
+                         'chapterTitle', 'paragraphIndex', 'excerpt', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'bookId', 'bookTitle', 'chapterIndex',
+                         'chapterTitle', 'paragraphIndex', 'excerpt', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidBookmark(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(bookmarkId) &&
+                       isValidBookmark(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().bookId == existing().bookId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'chapterTitle', 'excerpt', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(bookmarkId);
+    }
+
+    // Highlights & Notebook Collection: /users/{userId}/notes/{noteId}
+    match /users/{userId}/notes/{noteId} {
+      allow get: if isOwner(userId) && isValidId(noteId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(noteId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'bookId', 'bookTitle', 'chapterIndex',
+                         'chapterTitle', 'paragraphIndex', 'highlightedText',
+                         'noteContent', 'highlightColor', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'bookId', 'bookTitle', 'chapterIndex',
+                         'chapterTitle', 'paragraphIndex', 'highlightedText',
+                         'noteContent', 'highlightColor', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidHighlightNote(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(noteId) &&
+                       isValidHighlightNote(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().bookId == existing().bookId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'highlightedText', 'noteContent', 'highlightColor', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(noteId);
+    }
+  }
+}
