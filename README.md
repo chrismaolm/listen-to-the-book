@@ -6,7 +6,8 @@
 
 ## 界面预览
 
-![声阅听书界面预览：我的书架、笔记本、偏好设置、阅读与章节目录](listen-to-the-book-screenshots.png)
+<img width="2394" height="1286" alt="listen-to-the-book-screenshots" src="https://github.com/user-attachments/assets/f0bcd52a-3504-4d8a-b0ed-8b031cb405e5" />
+
 
 ## 功能特性
 
